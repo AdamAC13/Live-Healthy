@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fitness Engine Builder — 12 Week Plan (No Gym)</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#111826;
+      --card2:#0f1724;
+      --ink:#e8f0ff;
+      --muted:#a9b7d0;
+      --accent:#ff2e2e;
+      --accent2:#00e5ff;
+      --good:#00ff85;
+      --warn:#ffd100;
+      --bad:#ff5aa5;
+      --line:rgba(255,255,255,0.12);
+      --shadow: 0 10px 30px rgba(0,0,0,0.45);
+      --radius:18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(255,46,46,0.25), transparent 55%),
+                  radial-gradient(1000px 550px at 80% 20%, rgba(0,229,255,0.18), transparent 55%),
+                  linear-gradient(180deg, #06080b 0%, var(--bg) 100%);
+      color:var(--ink);
+    }
+
+    header{
+      position: sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter: blur(10px);
+      background: rgba(6,8,11,0.75);
+      border-bottom: 2px solid rgba(255,46,46,0.25);
+    }
+    .wrap{ max-width:1200px; margin:0 auto; padding: 18px 18px; }
+
+    .hero{
+      display:flex; gap:18px; align-items:flex-start; justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .title{
+      flex: 1 1 540px;
+    }
+    h1{
+      margin:0 0 8px 0;
+      font-size: clamp(22px, 3vw, 34px);
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .subtitle{
+      margin:0;
+      color:var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 70ch;
+    }
+
+    .pillRow{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px;
+    }
+    .pill{
+      border: 1px solid var(--line);
+      background: rgba(17,24,38,0.75);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      display:flex; align-items:center; gap:8px;
+      user-select:none;
+    }
+    .dot{ width:10px; height:10px; border-radius:999px; display:inline-block; }
+    .dot.red{ background: var(--accent); }
+    .dot.blue{ background: var(--accent2); }
+    .dot.green{ background: var(--good); }
+    .dot.yellow{ background: var(--warn); }
+
+    .controls{
+      flex: 1 1 380px;
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      align-items:flex-start;
+    }
+    .btn{
+      cursor:pointer;
+      border: 2px solid rgba(255,46,46,0.65);
+      background: linear-gradient(180deg, rgba(255,46,46,0.2), rgba(255,46,46,0.06));
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      transition: transform 0.08s ease, filter 0.2s ease;
+    }
+    .btn:hover{ filter: brightness(1.15); }
+    .btn:active{ transform: translateY(1px); }
+
+    .btn.secondary{
+      border-color: rgba(0,229,255,0.6);
+      background: linear-gradient(180deg, rgba(0,229,255,0.18), rgba(0,229,255,0.05));
+    }
+
+    .btn.ghost{
+      border-color: rgba(255,255,255,0.18);
+      background: rgba(17,24,38,0.35);
+    }
+
+    main{ padding: 18px 18px 70px; }
+    .grid{
+      max-width:1200px;
+      margin: 0 auto;
+      display:grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      .controls{ justify-content:flex-start; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(17,24,38,0.9), rgba(15,23,36,0.8));
+      border: 1px solid rgba(255,255,255,0.10);
+      border-top: 3px solid rgba(255,46,46,0.55);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card h2{
+      margin:0;
+      padding: 14px 16px 10px;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+    }
+    .card h2 .small{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      text-transform: none;
+    }
+    .card .content{
+      padding: 14px 16px 16px;
+    }
+
+    .row{
+      display:flex; gap:12px; flex-wrap:wrap;
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 800;
+    }
+    input[type="text"], input[type="number"], select, textarea{
+      width:100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(6,8,11,0.6);
+      color: var(--ink);
+      padding: 10px 12px;
+      outline:none;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+    input::placeholder, textarea::placeholder{ color: rgba(169,183,208,0.55); }
+    textarea{ min-height: 88px; resize: vertical; }
+
+    .field{ flex: 1 1 180px; min-width: 160px; }
+    .field.wide{ flex: 1 1 340px; min-width: 240px; }
+
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,0.10);
+      margin: 14px 0;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(6,8,11,0.4);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .kpiGrid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 580px){
+      .kpiGrid{ grid-template-columns: 1fr; }
+    }
+    .kpi{
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(6,8,11,0.35);
+    }
+    .kpi .name{
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 900;
+    }
+    .kpi .value{
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      margin-top: 6px;
+    }
+    .kpi .hint{
+      margin-top: 6px;
+      color: rgba(169,183,208,0.80);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .weekHeader{
+      display:flex; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; gap:12px;
+      margin-bottom: 10px;
+    }
+    .weekHeader .big{
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .weekHeader .meta{
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.4;
+    }
+
+    .dayList{ display:flex; flex-direction:column; gap:10px; }
+
+    .day{
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      background: rgba(6,8,11,0.35);
+      overflow:hidden;
+    }
+    .dayTop{
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 10px 12px;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .dayName{
+      display:flex; align-items:center; gap:10px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+    .checkWrap{
+      display:flex; align-items:center; gap:10px;
+      color: var(--muted);
+      font-size: 12px;
+      user-select:none;
+    }
+    .checkWrap input{ width:18px; height:18px; accent-color: var(--good); cursor:pointer; }
+
+    .dayBody{ padding: 10px 12px 12px; }
+    .workoutTitle{
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+    .workoutText{
+      color: rgba(169,183,208,0.92);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .miniRow{
+      margin-top: 10px;
+      display:flex; gap:10px; flex-wrap:wrap;
+      align-items:flex-end;
+    }
+    .miniField{ flex: 1 1 140px; min-width: 140px; }
+    .miniField input{
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .progressBar{
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,0.10);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45);
+    }
+    .progressFill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(0,255,133,0.9), rgba(0,229,255,0.9));
+      transition: width 0.2s ease;
+    }
+
+    .noteBox{
+      border: 2px dashed rgba(255,46,46,0.35);
+      background: rgba(255,46,46,0.06);
+      padding: 12px;
+      border-radius: 16px;
+      color: rgba(232,240,255,0.95);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .dangerBox{
+      border: 2px dashed rgba(255,90,165,0.35);
+      background: rgba(255,90,165,0.06);
+      padding: 12px;
+      border-radius: 16px;
+      color: rgba(232,240,255,0.95);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .list{
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(169,183,208,0.92);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .list li{ margin: 6px 0; }
+
+    .footer{
+      max-width:1200px;
+      margin: 16px auto 0;
+      padding: 0 18px 22px;
+      color: rgba(169,183,208,0.78);
+      font-size: 12px;
+      line-height: 1.4;
+      opacity: 0.92;
+    }
+
+    .toast{
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17,24,38,0.96);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-top: 3px solid rgba(0,255,133,0.65);
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display:none;
+      gap:10px;
+      align-items:center;
+      z-index: 50;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .toast.show{ display:flex; }
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(6,8,11,0.55);
+      color: rgba(232,240,255,0.86);
+    }
+
+    .toggleGroup{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 8px;
+    }
+    .toggle{
+      display:flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.12);
+      background: rgba(6,8,11,0.35);
+      cursor:pointer;
+      user-select:none;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-size: 12px;
+      color: rgba(232,240,255,0.92);
+    }
+    .toggle input{
+      width:18px; height:18px;
+      accent-color: var(--accent2);
+      cursor:pointer;
+    }
+    .toggle.active{
+      border-color: rgba(0,229,255,0.75);
+      box-shadow: 0 0 0 2px rgba(0,229,255,0.18);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(6,8,11,0.35);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 12px;
+      color: rgba(232,240,255,0.88);
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+    .badge span{
+      color: var(--muted);
+      font-weight: 800;
+      text-transform:none;
+      letter-spacing: 0;
+    }
+
+    .miniHelp{
+      font-size: 12px;
+      color: rgba(169,183,208,0.9);
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+
+    .linkRow{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 10px;
+    }
+    .smallBtn{
+      cursor:pointer;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(6,8,11,0.35);
+      color: rgba(232,240,255,0.92);
+      padding: 8px 10px;
+      border-radius: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 11px;
+    }
+    .smallBtn:hover{ filter: brightness(1.12); }
+
+    .hrLine{
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255,46,46,0.75), rgba(0,229,255,0.7));
+      border-radius: 999px;
+      margin: 14px 0;
+      opacity: 0.55;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap hero">
+    <div class="title">
+      <h1>Fitness Engine Builder (12 Weeks) — No Gym</h1>
+      <p class="subtitle">
+        Built for a former athlete getting back into shape. Focus: cardio, heart health, structure.
+        Track workouts, resting HR, recovery, and progress — all saved locally on your device.
+      </p>
+
+      <div class="pillRow">
+        <div class="pill"><span class="dot red"></span><strong>80% Easy</strong> <span> / 20% Hard</span></div>
+        <div class="pill"><span class="dot blue"></span><strong>Zone 2</strong> <span>= full-sentence talking pace</span></div>
+        <div class="pill"><span class="dot green"></span><strong>Intervals</strong> <span>= short-phrase pace</span></div>
+        <div class="pill"><span class="dot yellow"></span><strong>Progress</strong> <span>= add ONE thing every 2 weeks</span></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="btnSave">Save</button>
+      <button class="btn secondary" id="btnExport">Export Data</button>
+      <button class="btn ghost" id="btnResetWeek">Reset This Week</button>
+      <button class="btn ghost" id="btnFactoryReset">Factory Reset</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- LEFT: PLAN + WEEK -->
+    <section class="card">
+      <h2>
+        Your Week Plan
+        <span class="small">Pick week • tick sessions • log basics</span>
+      </h2>
+      <div class="content">
+
+        <div class="row">
+          <div class="field">
+            <label>Week (1–12)</label>
+            <input type="number" id="weekNumber" min="1" max="12" value="1" />
+          </div>
+          <div class="field">
+            <label>Phase</label>
+            <input type="text" id="phaseName" readonly />
+          </div>
+          <div class="field wide">
+            <label>Main Cardio</label>
+            <select id="mainCardio">
+              <option value="Brisk walking">Brisk walking</option>
+              <option value="Jog-walk">Jog-walk</option>
+              <option value="Cycling">Cycling</option>
+              <option value="Swimming">Swimming</option>
+              <option value="Rowing (machine)">Rowing (machine)</option>
+            </select>
+            <div class="miniHelp">
+              Choose what you’ll do most often. Walking is the safest base.
+            </div>
+          </div>
+        </div>
+
+        <div class="hrLine"></div>
+
+        <div class="weekHeader">
+          <div>
+            <div class="big" id="weekTitle">Week 1</div>
+            <div class="meta" id="weekMeta">Goal: rebuild base. Keep it easy. Finish feeling you could do more.</div>
+          </div>
+          <div style="min-width:260px;">
+            <div class="badge">Weekly Completion: <span id="completionText">0/7</span></div>
+            <div style="margin-top:10px;" class="progressBar" aria-label="Weekly completion bar">
+              <div class="progressFill" id="progressFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dayList" id="dayList"></div>
+
+        <div class="divider"></div>
+
+        <div class="noteBox">
+          <strong>Golden Rules:</strong><br/>
+          • Stay mostly easy (Zone 2).<br/>
+          • Add only ONE thing every 2 weeks: +5 min OR +1 interval OR slightly faster pace.<br/>
+          • Always finish a session feeling like you had some left in the tank.
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="dangerBox">
+          <strong>When to pull back for 3–5 days:</strong>
+          <ul class="list">
+            <li>Resting HR jumps by ~5 bpm for 2–3 days</li>
+            <li>Heavy legs every session</li>
+            <li>Sleep worsens</li>
+            <li>Irritable / flat mood</li>
+            <li>Motivation disappears</li>
+          </ul>
+          Do easy Zone 2 only, then resume.
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT: TRACKING + TESTS + NOTES -->
+    <aside class="card">
+      <h2>
+        Tracking Dashboard
+        <span class="small">Heart + fitness markers</span>
+      </h2>
+      <div class="content">
+
+        <div class="kpiGrid">
+          <div class="kpi">
+            <div class="name">Resting HR (today)</div>
+            <div class="value"><span id="kpiRHR">—</span></div>
+            <div class="hint">Goal: gradually lower over weeks.</div>
+          </div>
+
+          <div class="kpi">
+            <div class="name">HR Recovery (1 min drop)</div>
+            <div class="value"><span id="kpiHRR">—</span></div>
+            <div class="hint">Bigger drop = better fitness.</div>
+          </div>
+
+          <div class="kpi">
+            <div class="name">Zone 2 Consistency</div>
+            <div class="value"><span id="kpiZ2">—</span></div>
+            <div class="hint">Do the boring work. It wins.</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <div class="field">
+            <label>Resting HR (bpm)</label>
+            <input type="number" id="inputRHR" placeholder="e.g. 58" min="30" max="130" />
+          </div>
+          <div class="field">
+            <label>HRR (1 min drop)</label>
+            <input type="number" id="inputHRR" placeholder="e.g. 22" min="0" max="80" />
+          </div>
+          <div class="field">
+            <label>Sleep (1–10)</label>
+            <input type="number" id="inputSleep" placeholder="e.g. 8" min="1" max="10" />
+          </div>
+        </div>
+
+        <div class="miniHelp">
+          Tip: after an interval session, stand still for 1 minute and record how much your HR drops.
+        </div>
+
+        <div class="divider"></div>
+
+        <label>Monthly Tests (do once per month)</label>
+        <div class="noteBox" style="margin-bottom:10px;">
+          <strong>Test 1:</strong> 30-min Zone 2 route (track distance + average HR)<br/>
+          <strong>Test 2:</strong> HRR (1 min drop after intervals)<br/>
+          <strong>Test 3:</strong> Talk test feels easier at same pace
+        </div>
+
+        <div class="row">
+          <div class="field wide">
+            <label>30-min Route Notes</label>
+            <input type="text" id="inputRouteNotes" placeholder="e.g. Same route. HR 138. Distance 3.6km." />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <label>Quick Toggles</label>
+        <div class="toggleGroup">
+          <div class="toggle" id="toggleCaffeine">
+            <input type="checkbox" />
+            <span>No caffeine 8h pre-bed</span>
+          </div>
+          <div class="toggle" id="toggleSunlight">
+            <input type="checkbox" />
+            <span>Morning sunlight 10m</span>
+          </div>
+          <div class="toggle" id="toggleWater">
+            <input type="checkbox" />
+            <span>2+ litres water</span>
+          </div>
+          <div class="toggle" id="toggleProtein">
+            <input type="checkbox" />
+            <span>Hit protein goal</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <label>Notes (anything important)</label>
+        <textarea id="inputNotes" placeholder="e.g. calves tight, felt strong, ran a bit too hard, slept badly, work stress..."></textarea>
+
+        <div class="linkRow">
+          <button class="smallBtn" id="btnJumpMonth1">Month 1 Info</button>
+          <button class="smallBtn" id="btnJumpMonth2">Month 2 Info</button>
+          <button class="smallBtn" id="btnJumpMonth3">Month 3 Info</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="noteBox">
+          <strong>Simple nutrition anchors:</strong>
+          <ul class="list">
+            <li>Protein: 1.6–2.0 g per kg</li>
+            <li>Fibre: 25–35 g per day</li>
+            <li>Water: 2+ litres per day</li>
+            <li>Plate rule: ½ veg, ¼ protein, ¼ carbs + healthy fats</li>
+          </ul>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="footer">
+  <strong>Private:</strong> All data stays on this device (LocalStorage).<br/>
+  <span>Tip:</span> Export once a week as a backup. Shortcut: <span class="kbd">Ctrl</span> + <span class="kbd">S</span> saves in-browser.
+</div>
+
+<div class="toast" id="toast">
+  <span style="width:10px;height:10px;border-radius:999px;background:var(--good);display:inline-block;"></span>
+  <span id="toastText">Saved</span>
+</div>
+
+<script>
+/* ===============================
+   FITNESS ENGINE BUILDER — ONE FILE
+   Data saved locally using LocalStorage
+================================== */
+
+const STORAGE_KEY = "fitness_engine_builder_v1";
+
+const DEFAULT_STATE = {
+  weekNumber: 1,
+  mainCardio: "Brisk walking",
+  days: {},     // per week: { "1": { mon: {...}, tue: {...} } }
+  metrics: {},  // daily metrics log: { "YYYY-MM-DD": { rhr, hrr, sleep, notes, routeNotes, toggles } }
+  toggles: {
+    caffeine:false,
+    sunlight:false,
+    water:false,
+    protein:false
+  }
+};
+
+// Quick date helper
+function todayKey(){
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,"0");
+  const dd = String(d.getDate()).padStart(2,"0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+// Toast
+const toast = document.getElementById("toast");
+const toastText = document.getElementById("toastText");
+function showToast(msg){
+  toastText.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"), 1100);
+}
+
+// Load/Save state
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    // Merge defaults safely
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      toggles: { ...structuredClone(DEFAULT_STATE.toggles), ...(parsed.toggles||{}) }
+    };
+  }catch(e){
+    console.warn("Failed to load state:", e);
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  showToast("Saved");
+}
+function hardResetAll(){
+  localStorage.removeItem(STORAGE_KEY);
+  state = structuredClone(DEFAULT_STATE);
+  initUI();
+  showToast("Factory reset");
+}
+
+let state = loadState();
+
+// Plan database
+const PLAN = {
+  month1: {
+    name: "MONTH 1 (Weeks 1–4)",
+    goal: "Rebuild the base",
+    meta: "Consistency + Zone 2 + light strength. HR feels high at first — normal.",
+    weekMeta: [
+      "Week 1: follow plan. Keep everything easy.",
+      "Week 2: add +5 minutes on Monday and Friday.",
+      "Week 3: add +1 interval on Wednesday.",
+      "Week 4: consolidation week. Same volume, smoother effort."
+    ],
+    days: {
+      mon: { title: "Zone 2 Cardio", text: "40–45 min brisk walk. Stay conversational. Warm-up 5 min, cool-down 3–5 min." },
+      tue: { title: "Strength (Full Body)", text: "30–35 min. 3 rounds: squats, push-ups, lunges, glute bridge, plank, backpack rows. Finish feeling strong." },
+      wed: { title: "Zone 2 + Light Intervals", text: "20–25 min Zone 2 then 1 min faster / 2 min easy × 4–5. Controlled, not sprinting." },
+      thu: { title: "Recovery", text: "20–30 min easy walk OR mobility. Keep it light." },
+      fri: { title: "Long Zone 2", text: "45–55 min easy. This is your engine builder." },
+      sat: { title: "Optional Fun", text: "Casual sport / walk / swim / cycle. Keep it enjoyable." },
+      sun: { title: "Rest", text: "Full rest. No guilt." },
+    }
+  },
+  month2: {
+    name: "MONTH 2 (Weeks 5–8)",
+    goal: "Build capacity & strength",
+    meta: "Longer Zone 2 + stronger intervals + tougher strength endurance. Recovery improves.",
+    weekMeta: [
+      "Week 5: repeat the plan. Build rhythm.",
+      "Week 6: +1 interval on Wednesday.",
+      "Week 7: +5 minutes on Monday + Friday.",
+      "Week 8: refresh week (~15% less volume)."
+    ],
+    days: {
+      mon: { title: "Zone 2 Cardio", text: "45–55 min steady Zone 2. Comfortable pace." },
+      tue: { title: "Strength (Upgrade)", text: "35–40 min. 4 rounds: slow squats, push-ups, split squats, paused glute bridge, side planks, backpack rows. Optional calf raises." },
+      wed: { title: "Intervals (Proper)", text: "10 min Zone 2 then 90 sec hard / 2 min easy × 5–6. Cool-down 5–10 min." },
+      thu: { title: "Recovery", text: "25–30 min easy movement + mobility (hips/calves)." },
+      fri: { title: "Cardio Choice", text: "45–60 min hills OR jog-walk: jog 1 min / walk 2 min × 8–10." },
+      sat: { title: "Optional Athletic Day", text: "Light sport/skills/hike. Under 45 min. Keep it fun." },
+      sun: { title: "Rest", text: "Full rest. Let your body absorb the work." },
+    }
+  },
+  month3: {
+    name: "MONTH 3 (Weeks 9–12)",
+    goal: "Athletic fitness & confidence",
+    meta: "You’re training now. Long Zone 2 + strong intervals + performance cardio.",
+    weekMeta: [
+      "Week 9: repeat the plan. Smooth execution.",
+      "Week 10: +5 minutes Monday + Friday.",
+      "Week 11: +1 interval Wednesday.",
+      "Week 12: sharpen week (~20% less volume)."
+    ],
+    days: {
+      mon: { title: "Long Zone 2", text: "55–70 min comfortable, steady. Build the engine." },
+      tue: { title: "Strength + Core (Athletic)", text: "40–45 min. 4 rounds: single-leg box squats, push-ups, reverse lunges, single-leg hinge, side planks, backpack rows." },
+      wed: { title: "Strong Intervals", text: "10–15 min Zone 2 then 2 min hard / 2 min easy × 6. Cool-down 10 min easy." },
+      thu: { title: "Recovery", text: "30 min easy walk OR mobility + easy movement." },
+      fri: { title: "Performance Cardio", text: "Option A: hills 45–60 min. Option B: tempo: 10 min easy + 15–20 min comfortably hard + 10 min easy." },
+      sat: { title: "Sport / Fun", text: "Play, don’t train. Enjoy being fit again." },
+      sun: { title: "Rest", text: "Full rest." },
+    }
+  }
+};
+
+// Map weeks to month blocks
+function getMonthByWeek(week){
+  if(week >= 1 && week <= 4) return "month1";
+  if(week >= 5 && week <= 8) return "month2";
+  return "month3";
+}
+
+function getWeekMeta(week){
+  const monthKey = getMonthByWeek(week);
+  const month = PLAN[monthKey];
+  const indexInMonth = (week - 1) % 4; // 0..3
+  return {
+    phaseName: month.name,
+    goal: month.goal,
+    meta: month.meta,
+    weekText: month.weekMeta[indexInMonth]
+  };
+}
+
+// UI elements
+const weekNumberEl = document.getElementById("weekNumber");
+const phaseNameEl = document.getElementById("phaseName");
+const mainCardioEl = document.getElementById("mainCardio");
+const weekTitleEl = document.getElementById("weekTitle");
+const weekMetaEl = document.getElementById("weekMeta");
+const dayListEl = document.getElementById("dayList");
+const completionTextEl = document.getElementById("completionText");
+const progressFillEl = document.getElementById("progressFill");
+
+// Tracking inputs
+const inputRHR = document.getElementById("inputRHR");
+const inputHRR = document.getElementById("inputHRR");
+const inputSleep = document.getElementById("inputSleep");
+const inputNotes = document.getElementById("inputNotes");
+const inputRouteNotes = document.getElementById("inputRouteNotes");
+
+// KPI outputs
+const kpiRHR = document.getElementById("kpiRHR");
+const kpiHRR = document.getElementById("kpiHRR");
+const kpiZ2 = document.getElementById("kpiZ2");
+
+// Toggle elements
+const toggleCaffeine = document.getElementById("toggleCaffeine");
+const toggleSunlight = document.getElementById("toggleSunlight");
+const toggleWater = document.getElementById("toggleWater");
+const toggleProtein = document.getElementById("toggleProtein");
+
+function ensureWeekState(week){
+  const key = String(week);
+  if(!state.days[key]){
+    state.days[key] = {
+      mon: { done:false, minutes:"", effort:"", notes:"" },
+      tue: { done:false, minutes:"", effort:"", notes:"" },
+      wed: { done:false, minutes:"", effort:"", notes:"" },
+      thu: { done:false, minutes:"", effort:"", notes:"" },
+      fri: { done:false, minutes:"", effort:"", notes:"" },
+      sat: { done:false, minutes:"", effort:"", notes:"" },
+      sun: { done:false, minutes:"", effort:"", notes:"" },
+    };
+  }
+}
+
+function dayLabel(dayKey){
+  const map = { mon:"Monday", tue:"Tuesday", wed:"Wednesday", thu:"Thursday", fri:"Friday", sat:"Saturday", sun:"Sunday" };
+  return map[dayKey] || dayKey;
+}
+
+function buildDayCard(week, dayKey, planDay){
+  const wKey = String(week);
+  const data = state.days[wKey][dayKey];
+
+  const card = document.createElement("div");
+  card.className = "day";
+
+  const top = document.createElement("div");
+  top.className = "dayTop";
+
+  const left = document.createElement("div");
+  left.className = "dayName";
+  left.innerHTML = `<span class="dot ${dayKey==='sun'?'yellow':'green'}" style="width:10px;height:10px;"></span>${dayLabel(dayKey)}`;
+
+  const right = document.createElement("div");
+  right.className = "checkWrap";
+  right.innerHTML = `
+    <span>Done</span>
+    <input type="checkbox" ${data.done ? "checked" : ""} />
+  `;
+
+  const checkbox = right.querySelector("input");
+  checkbox.addEventListener("change", () => {
+    state.days[wKey][dayKey].done = checkbox.checked;
+    updateCompletion();
+    saveState();
+  });
+
+  top.appendChild(left);
+  top.appendChild(right);
+
+  const body = document.createElement("div");
+  body.className = "dayBody";
+
+  const t = document.createElement("div");
+  t.className = "workoutTitle";
+  t.textContent = planDay.title;
+
+  const text = document.createElement("div");
+  text.className = "workoutText";
+  text.textContent = planDay.text;
+
+  const mini = document.createElement("div");
+  mini.className = "miniRow";
+  mini.innerHTML = `
+    <div class="miniField">
+      <label style="margin-bottom:4px;">Minutes</label>
+      <input type="number" min="0" placeholder="e.g. 45" value="${escapeHTML(data.minutes)}"/>
+    </div>
+    <div class="miniField">
+      <label style="margin-bottom:4px;">Effort (1–10)</label>
+      <input type="number" min="1" max="10" placeholder="e.g. 6" value="${escapeHTML(data.effort)}"/>
+    </div>
+    <div class="miniField" style="flex:2 1 240px; min-width: 200px;">
+      <label style="margin-bottom:4px;">Notes</label>
+      <input type="text" placeholder="e.g. Felt easy / tough / tight calves" value="${escapeHTML(data.notes)}"/>
+    </div>
+  `;
+
+  const [minInput, effortInput, notesInput] = mini.querySelectorAll("input");
+
+  minInput.addEventListener("input", () => {
+    state.days[wKey][dayKey].minutes = minInput.value;
+  });
+  effortInput.addEventListener("input", () => {
+    state.days[wKey][dayKey].effort = effortInput.value;
+  });
+  notesInput.addEventListener("input", () => {
+    state.days[wKey][dayKey].notes = notesInput.value;
+  });
+
+  // Auto-save after typing stops
+  [minInput, effortInput, notesInput].forEach(inp => {
+    inp.addEventListener("change", () => saveState());
+    inp.addEventListener("blur", () => saveState());
+  });
+
+  body.appendChild(t);
+  body.appendChild(text);
+  body.appendChild(mini);
+
+  card.appendChild(top);
+  card.appendChild(body);
+  return card;
+}
+
+function renderWeek(){
+  const week = clampWeek(parseInt(weekNumberEl.value || "1", 10));
+  weekNumberEl.value = week;
+
+  state.weekNumber = week;
+  ensureWeekState(week);
+
+  // Phase info
+  const info = getWeekMeta(week);
+  phaseNameEl.value = info.phaseName;
+  weekTitleEl.textContent = `Week ${week}`;
+  weekMetaEl.textContent = `Goal: ${info.goal}. ${info.weekText}`;
+
+  // Days
+  dayListEl.innerHTML = "";
+  const monthKey = getMonthByWeek(week);
+  const month = PLAN[monthKey];
+
+  const order = ["mon","tue","wed","thu","fri","sat","sun"];
+  order.forEach(dk => {
+    const node = buildDayCard(week, dk, month.days[dk]);
+    dayListEl.appendChild(node);
+  });
+
+  updateCompletion();
+  updateDashboard();
+}
+
+function updateCompletion(){
+  const week = clampWeek(parseInt(weekNumberEl.value || "1", 10));
+  const wKey = String(week);
+  const w = state.days[wKey];
+  const dayKeys = Object.keys(w);
+  const doneCount = dayKeys.reduce((acc, k) => acc + (w[k].done ? 1 : 0), 0);
+  completionTextEl.textContent = `${doneCount}/7`;
+  progressFillEl.style.width = `${Math.round((doneCount/7)*100)}%`;
+
+  // Zone 2 consistency KPI (simple: count cardio days done)
+  // Cardio days: mon, wed, fri, sat optional, thu recovery
+  const z2Done = ["mon","wed","fri"].reduce((acc,k)=> acc+(w[k].done?1:0), 0);
+  kpiZ2.textContent = `${z2Done}/3`;
+}
+
+function updateDashboard(){
+  const key = todayKey();
+  if(!state.metrics[key]){
+    state.metrics[key] = {
+      rhr:"",
+      hrr:"",
+      sleep:"",
+      notes:"",
+      routeNotes:"",
+      toggles: { ...state.toggles }
+    };
+  }
+  const m = state.metrics[key];
+
+  inputRHR.value = m.rhr;
+  inputHRR.value = m.hrr;
+  inputSleep.value = m.sleep;
+  inputNotes.value = m.notes;
+  inputRouteNotes.value = m.routeNotes;
+
+  // KPIs
+  kpiRHR.textContent = m.rhr ? `${m.rhr} bpm` : "—";
+  kpiHRR.textContent = m.hrr ? `${m.hrr} bpm` : "—";
+
+  // Toggles
+  setToggleUI(toggleCaffeine, m.toggles.caffeine);
+  setToggleUI(toggleSunlight, m.toggles.sunlight);
+  setToggleUI(toggleWater, m.toggles.water);
+  setToggleUI(toggleProtein, m.toggles.protein);
+}
+
+function setToggleUI(toggleEl, isOn){
+  const input = toggleEl.querySelector("input");
+  input.checked = !!isOn;
+  toggleEl.classList.toggle("active", !!isOn);
+}
+
+function bindTrackingInputs(){
+  const key = todayKey();
+
+  function ensureMetric(){
+    if(!state.metrics[key]){
+      state.metrics[key] = {
+        rhr:"",
+        hrr:"",
+        sleep:"",
+        notes:"",
+        routeNotes:"",
+        toggles: { ...state.toggles }
+      };
+    }
+    return state.metrics[key];
+  }
+
+  inputRHR.addEventListener("input", () => {
+    const m = ensureMetric();
+    m.rhr = inputRHR.value;
+    kpiRHR.textContent = m.rhr ? `${m.rhr} bpm` : "—";
+  });
+  inputHRR.addEventListener("input", () => {
+    const m = ensureMetric();
+    m.hrr = inputHRR.value;
+    kpiHRR.textContent = m.hrr ? `${m.hrr} bpm` : "—";
+  });
+  inputSleep.addEventListener("input", () => {
+    const m = ensureMetric();
+    m.sleep = inputSleep.value;
+  });
+  inputNotes.addEventListener("input", () => {
+    const m = ensureMetric();
+    m.notes = inputNotes.value;
+  });
+  inputRouteNotes.addEventListener("input", () => {
+    const m = ensureMetric();
+    m.routeNotes = inputRouteNotes.value;
+  });
+
+  [inputRHR, inputHRR, inputSleep, inputNotes, inputRouteNotes].forEach(el => {
+    el.addEventListener("change", () => saveState());
+    el.addEventListener("blur", () => saveState());
+  });
+
+  function toggleHandler(id, field){
+    const el = document.getElementById(id);
+    const input = el.querySelector("input");
+    el.addEventListener("click", (e) => {
+      // allow clicking label area
+      if(e.target.tagName !== "INPUT"){
+        input.checked = !input.checked;
+      }
+      const m = ensureMetric();
+      m.toggles[field] = input.checked;
+      state.toggles[field] = input.checked;
+      setToggleUI(el, input.checked);
+      saveState();
+    });
+    input.addEventListener("click", (e)=> e.stopPropagation());
+  }
+
+  toggleHandler("toggleCaffeine", "caffeine");
+  toggleHandler("toggleSunlight", "sunlight");
+  toggleHandler("toggleWater", "water");
+  toggleHandler("toggleProtein", "protein");
+}
+
+function bindTopControls(){
+  document.getElementById("btnSave").addEventListener("click", saveState);
+
+  document.getElementById("btnResetWeek").addEventListener("click", () => {
+    const week = clampWeek(parseInt(weekNumberEl.value || "1", 10));
+    if(!confirm(`Reset Week ${week} checkboxes + logs?`)) return;
+    state.days[String(week)] = {
+      mon: { done:false, minutes:"", effort:"", notes:"" },
+      tue: { done:false, minutes:"", effort:"", notes:"" },
+      wed: { done:false, minutes:"", effort:"", notes:"" },
+      thu: { done:false, minutes:"", effort:"", notes:"" },
+      fri: { done:false, minutes:"", effort:"", notes:"" },
+      sat: { done:false, minutes:"", effort:"", notes:"" },
+      sun: { done:false, minutes:"", effort:"", notes:"" },
+    };
+    saveState();
+    renderWeek();
+  });
+
+  document.getElementById("btnFactoryReset").addEventListener("click", () => {
+    if(!confirm("This will delete ALL your saved data on this device. Continue?")) return;
+    hardResetAll();
+  });
+
+  document.getElementById("btnExport").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `fitness_engine_builder_export_${todayKey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Exported");
+  });
+
+  weekNumberEl.addEventListener("change", () => {
+    renderWeek();
+    saveState();
+  });
+
+  mainCardioEl.addEventListener("change", () => {
+    state.mainCardio = mainCardioEl.value;
+    saveState();
+  });
+
+  // Month info jump buttons
+  document.getElementById("btnJumpMonth1").addEventListener("click", () => {
+    weekNumberEl.value = 1; renderWeek(); saveState();
+  });
+  document.getElementById("btnJumpMonth2").addEventListener("click", () => {
+    weekNumberEl.value = 5; renderWeek(); saveState();
+  });
+  document.getElementById("btnJumpMonth3").addEventListener("click", () => {
+    weekNumberEl.value = 9; renderWeek(); saveState();
+  });
+
+  // Shortcut: Ctrl+S saves state
+  window.addEventListener("keydown", (e) => {
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"){
+      e.preventDefault();
+      saveState();
+    }
+  });
+}
+
+function initUI(){
+  weekNumberEl.value = state.weekNumber || 1;
+  mainCardioEl.value = state.mainCardio || "Brisk walking";
+  renderWeek();
+}
+
+function clampWeek(n){
+  if(!Number.isFinite(n)) return 1;
+  return Math.min(12, Math.max(1, n));
+}
+
+function escapeHTML(x){
+  if(x === null || x === undefined) return "";
+  return String(x)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+// Run
+bindTopControls();
+bindTrackingInputs();
+initUI();
+</script>
+</body>
+</html>
